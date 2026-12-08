@@ -1,0 +1,77 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '@/i18n/ui';
+import { postUrl } from '@/lib/content';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+  posts.length > 0 && (
+    <ol class="post-list" role="list">
+      {posts.map((post) => {
+        const dateStr = formatDate(post.data.date);
+        return (
+          <li class="post-item">
+            <time class="meta post-date" datetime={dateStr}>
+              {dateStr}
+            </time>
+            <div class="post-main">
+              <h3 class="post-title">
+                <a href={postUrl(post)}>{post.data.title}</a>
+              </h3>
+              <p class="meta post-desc">{post.data.description}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  )
+}
+
+<style>
+  .post-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .post-item {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 2fr) minmax(0, 7fr);
+    column-gap: var(--gutter);
+    row-gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--steel);
+    align-items: baseline;
+  }
+
+  .post-item:first-child {
+    padding-top: 0;
+  }
+
+  .post-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .post-title {
+    font-size: var(--fs-1);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .post-desc {
+    max-width: 56ch;
+  }
+
+  @media (max-width: 52rem) {
+    .post-item {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,154 @@
+---
+import Name from './Name.astro';
+import { localeName, locales, useTranslations, type Locale } from '@/i18n/ui';
+
+export type Section = 'home' | 'projects' | 'writing' | undefined;
+
+interface Props {
+  lang: Locale;
+  section?: Section;
+  /** URL of this page in each language. Missing entries fall back to that language's home. */
+  alternates: Partial<Record<Locale, string>>;
+}
+
+const { lang, section, alternates } = Astro.props;
+const t = useTranslations(lang);
+
+const nav = [
+  { key: 'projects', href: `/${lang}/projects/`, label: t('nav.projects') },
+  { key: 'writing', href: `/${lang}/blog/`, label: t('nav.writing') },
+] as const;
+---
+
+<header class="site-header grid no-print">
+  <a class="skip" href="#main">{t('skip')}</a>
+  <a class="home" href={`/${lang}/`} aria-current={section === 'home' ? 'page' : undefined}>
+    <Name />
+  </a>
+  <nav class="nav" aria-label={t('nav.label')}>
+    <ul role="list">
+      {
+        nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={section === item.key ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <ul class="langs" role="list" aria-label={t('nav.language')}>
+    {
+      locales.map((l) => (
+        <li>
+          {l === lang ? (
+            <span aria-current="true" lang={l}>
+              {localeName[l]}
+            </span>
+          ) : (
+            <a href={alternates[l] ?? `/${l}/`} hreflang={l} lang={l} data-set-lang={l}>
+              {localeName[l]}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</header>
+
+<script>
+  // Remember an explicit language choice so the root URL can honour it.
+  document.querySelectorAll<HTMLAnchorElement>('[data-set-lang]').forEach((link) => {
+    link.addEventListener('click', () => {
+      try {
+        localStorage.setItem('lang', link.dataset.setLang ?? '');
+      } catch {}
+    });
+  });
+</script>
+
+<style>
+  .site-header {
+    align-items: baseline;
+    padding-block: var(--space-2);
+    font-size: var(--fs-0);
+    position: relative;
+    z-index: 3;
+  }
+  .site-header a {
+    text-decoration: none;
+  }
+
+  .skip {
+    position: absolute;
+    left: var(--margin);
+    top: -10rem;
+    background: var(--signal);
+    color: var(--on-signal);
+    padding: var(--space-1) var(--space-2);
+  }
+  .skip:focus {
+    top: var(--space-1);
+  }
+
+  .home {
+    grid-column: 1 / span 4;
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: var(--fs-1);
+    letter-spacing: -0.01em;
+    justify-self: start;
+  }
+  .home:hover {
+    background: none;
+    color: inherit;
+  }
+
+  .nav {
+    grid-column: 7 / span 4;
+  }
+  .nav ul {
+    display: flex;
+    gap: var(--gutter);
+  }
+  .nav a,
+  .langs a,
+  .langs span {
+    display: inline-block;
+    padding-block: 0.1em;
+    border-bottom: 3px solid transparent;
+  }
+  .nav a[aria-current='page'],
+  .langs [aria-current] {
+    border-bottom-color: var(--signal);
+  }
+  .nav a:hover,
+  .langs a:hover {
+    background: none;
+    color: inherit;
+    border-bottom-color: var(--ink);
+  }
+
+  .langs {
+    grid-column: 11 / -1;
+    justify-self: end;
+    display: flex;
+    gap: 0.75em;
+  }
+  .langs span[aria-current] {
+    font-weight: 700;
+  }
+
+  @media (max-width: 52rem) {
+    .home {
+      grid-column: 1 / -1;
+    }
+    .nav {
+      grid-column: 1 / span 8;
+    }
+    .langs {
+      grid-column: 9 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,82 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/Hero.astro';
+import ProjectList from '@/components/ProjectList.astro';
+import PostList from '@/components/PostList.astro';
+import { githubUrl } from '@/config';
+import { localePaths, useTranslations, type Locale } from '@/i18n/ui';
+import { getPosts, getProjects } from '@/lib/content';
+
+export const getStaticPaths = localePaths;
+
+const lang = Astro.params.lang as Locale;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+const posts = (await getPosts(lang)).slice(0, 3);
+
+const profileText =
+  lang === 'zh'
+    ? '计算机专业在读。写过原生 macOS 应用（Swift、Metal、AppKit）、Web 前端（Vue、TypeScript）、Python 和 Go 的后端服务，也用 Java 写 Minecraft 模组。公开的代码都在 GitHub 上，课程作业和早期的练手项目也在那里。'
+    : "I'm a computer science student. I've built native macOS apps (Swift, Metal, AppKit), web front ends (Vue, TypeScript), backend services in Python and Go, and Minecraft mods in Java. Everything I publish is on GitHub, including coursework and older experiments.";
+---
+
+<BaseLayout lang={lang} section="home" alternates={{ en: '/en/', zh: '/zh/' }}>
+  <Hero lang={lang} />
+
+  <section class="row grid" aria-labelledby="heading-projects">
+    <h2 id="heading-projects" class="row-label">{t('home.projects')}</h2>
+    <div class="row-body section-stack">
+      <ProjectList lang={lang} projects={projects} />
+      <p class="more">
+        <a href={`/${lang}/projects/`}>{t('home.allProjects')}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="row grid" aria-labelledby="heading-profile">
+    <h2 id="heading-profile" class="row-label">{t('home.profile')}</h2>
+    <div class="row-body profile-body">
+      <p>{profileText}</p>
+      <p class="contact">
+        <span class="meta">{t('home.contact')}</span>
+        <a href={githubUrl()}>github.com/HarryHello</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="row grid" aria-labelledby="heading-writing">
+    <h2 id="heading-writing" class="row-label">{t('home.writing')}</h2>
+    <div class="row-body section-stack">
+      {posts.length > 0 ? <PostList posts={posts} /> : <p class="meta">{t('writing.empty')}</p>}
+      <p class="more">
+        <a href={`/${lang}/blog/`}>{t('home.allWriting')}</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .profile-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 62ch;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+
+  .more {
+    font-weight: 700;
+  }
+</style>

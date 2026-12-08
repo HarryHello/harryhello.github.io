@@ -1,0 +1,101 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { useTranslations, type Locale, type UiKey } from '@/i18n/ui';
+import { projectUrl } from '@/lib/content';
+
+interface Props {
+  lang: Locale;
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { lang, projects } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<ol class="project-list" role="list">
+  {
+    projects.map((project) => {
+      const statusKey = `status.${project.data.status}` as UiKey;
+      const year = project.data.started.getUTCFullYear();
+      const href = projectUrl(project);
+      return (
+        <li class="project-item">
+          <div class="project-main">
+            <h3 class="project-title">
+              <a href={href}>{project.data.title}</a>
+            </h3>
+            <p class="project-summary">{project.data.summary}</p>
+            <p class="meta project-stack">{project.data.stack.join(', ')}</p>
+          </div>
+          <div class="project-aside meta">
+            <span>{t(statusKey)}</span>
+            <time datetime={String(year)}>{year}</time>
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .project-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-item {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 2fr);
+    column-gap: var(--gutter);
+    row-gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--steel);
+    align-items: baseline;
+  }
+
+  .project-item:first-child {
+    padding-top: 0;
+  }
+
+  .project-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .project-title {
+    font-size: var(--fs-1);
+    font-weight: 750;
+    font-stretch: 112%;
+    line-height: 1.15;
+  }
+
+  :global(html:lang(zh)) .project-title {
+    font-stretch: normal;
+  }
+
+  .project-summary {
+    max-width: 52ch;
+  }
+
+  .project-aside {
+    justify-self: end;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  @media (max-width: 52rem) {
+    .project-item {
+      grid-template-columns: 1fr;
+    }
+
+    .project-aside {
+      justify-self: start;
+      text-align: left;
+      flex-direction: row;
+      gap: 1rem;
+    }
+  }
+</style>

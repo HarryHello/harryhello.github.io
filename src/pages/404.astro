@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHead from '@/components/PageHead.astro';
+import { ui } from '@/i18n/ui';
+---
+
+<BaseLayout lang="en" title={ui.en['notFound.title']} alternates={{ en: '/en/', zh: '/zh/' }}>
+  <PageHead title="404" lead={`${ui.en['notFound.title']} / ${ui.zh['notFound.title']}`} />
+
+  <section class="row grid">
+    <div class="row-body missing">
+      <div class="missing-block">
+        <p>{ui.en['notFound.body']}</p>
+        <p class="go">
+          <a href="/en/">{ui.en['notFound.home']}</a>
+        </p>
+      </div>
+      <div class="missing-block" lang="zh-CN">
+        <p>{ui.zh['notFound.body']}</p>
+        <p class="go">
+          <a href="/zh/">{ui.zh['notFound.home']}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .missing {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .missing-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .go {
+    font-weight: 700;
+  }
+</style>

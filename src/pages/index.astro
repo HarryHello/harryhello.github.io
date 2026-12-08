@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HarryHello</title>
+    <link rel="canonical" href="https://harryhello.github.io/en/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta http-equiv="refresh" content="1; url=/en/" />
+    <script is:inline>
+      (function () {
+        var lang = '';
+        try {
+          lang = localStorage.getItem('lang') || '';
+        } catch (e) {}
+        if (lang !== 'en' && lang !== 'zh') {
+          var langs = navigator.languages || [navigator.language || 'en'];
+          lang = langs.some(function (l) {
+            return String(l).toLowerCase().indexOf('zh') === 0;
+          })
+            ? 'zh'
+            : 'en';
+        }
+        window.location.replace('/' + lang + '/');
+      })();
+    </script>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: #eef0ef;
+        color: #000;
+        font-family: system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #15181b;
+          color: #eef0ef;
+        }
+      }
+      nav {
+        display: flex;
+        gap: 1.5rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+      a {
+        color: inherit;
+        text-decoration-color: #0091ff;
+        text-decoration-thickness: 0.14em;
+        text-underline-offset: 0.18em;
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Language">
+      <a href="/en/">English</a>
+      <a href="/zh/">中文</a>
+    </nav>
+  </body>
+</html>

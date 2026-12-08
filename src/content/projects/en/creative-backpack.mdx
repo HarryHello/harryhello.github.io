@@ -1,0 +1,21 @@
+---
+title: creative-backpack
+summary: A Minecraft Java Edition mod for Fabric, Forge and NeoForge that aims to be the most convenient backpack mod.
+status: in-development
+order: 5
+started: 2026-12-03
+repo: creative-backpack
+stack:
+  - Java
+  - Fabric
+  - Forge
+  - NeoForge
+---
+
+`creative-backpack` is an in-progress *Minecraft: Java Edition* mod targeting all three major mod loaders—Fabric, Forge, and NeoForge—from one repository.
+
+## Current state
+
+Development is active on the `feat/creative-backpack-core` branch. Shared backpack inventory, paging, storage scopes, and chest layout logic live in a loader-neutral `common` module alongside unit tests, while loader-specific modules wire up entrypoints and integration.
+
+The work-in-progress branch already includes compatibility hooks for the JEI, REI, and EMI recipe viewers, as well as Litematica, Tweakeroo, and Item Scroller.

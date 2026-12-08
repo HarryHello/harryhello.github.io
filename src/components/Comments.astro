@@ -1,0 +1,77 @@
+---
+import { site } from '@/config';
+import { useTranslations, type Locale } from '@/i18n/ui';
+
+interface Props {
+  lang: Locale;
+  term: string;
+}
+
+const { lang, term } = Astro.props;
+const t = useTranslations(lang);
+const enabled = Boolean(site.giscus.categoryId);
+---
+
+{
+  enabled && (
+    <section class="comments grid no-print" aria-labelledby="comments-heading">
+      <div class="row-label">
+        <h2 id="comments-heading">{t('post.comments')}</h2>
+      </div>
+      <div class="row-body">
+        <div class="giscus" />
+        <script
+          is:inline
+          src="https://giscus.app/client.js"
+          data-repo={site.giscus.repo}
+          data-repo-id={site.giscus.repoId}
+          data-category={site.giscus.category}
+          data-category-id={site.giscus.categoryId}
+          data-mapping="specific"
+          data-term={term}
+          data-strict="1"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang={lang === 'zh' ? 'zh-CN' : 'en'}
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async
+        />
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .comments {
+    padding-block: var(--space-4) var(--space-5);
+    border-top: var(--rule);
+    row-gap: var(--space-3);
+  }
+
+  .comments .row-label {
+    grid-column: 1 / span 3;
+    font-size: var(--fs-1);
+    font-weight: 700;
+    font-stretch: 112%;
+    line-height: 1.15;
+  }
+
+  .comments .row-label h2 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .comments .row-body {
+    grid-column: 4 / span 7;
+  }
+
+  @media (max-width: 52rem) {
+    .comments .row-label,
+    .comments .row-body {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

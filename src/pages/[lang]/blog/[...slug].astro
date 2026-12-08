@@ -1,0 +1,149 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHead from '@/components/PageHead.astro';
+import Comments from '@/components/Comments.astro';
+import { formatDate, otherLocale, useTranslations, type Locale } from '@/i18n/ui';
+import { getPosts, postUrl, readingMinutes, splitId } from '@/lib/content';
+import '@/styles/prose.css';
+
+export async function getStaticPaths() {
+  const all = await getPosts();
+  const bySlug = new Map<string, Partial<Record<Locale, (typeof all)[number]>>>();
+  for (const entry of all) {
+    const { lang, slug } = splitId(entry.id);
+    const group = bySlug.get(slug) ?? {};
+    group[lang] = entry;
+    bySlug.set(slug, group);
+  }
+
+  return all.map((entry) => {
+    const { lang, slug } = splitId(entry.id);
+    const group = bySlug.get(slug) ?? {};
+    const other = otherLocale(lang);
+    const otherEntry = group[other];
+    const alternates: Partial<Record<Locale, string>> = {
+      [lang]: postUrl(entry),
+    };
+    if (otherEntry) {
+      alternates[other] = postUrl(otherEntry);
+    }
+    return {
+      params: { lang, slug },
+      props: {
+        entry,
+        slug,
+        alternates,
+        otherUrl: otherEntry ? postUrl(otherEntry) : undefined,
+      },
+    };
+  });
+}
+
+const lang = Astro.params.lang as Locale;
+const { entry, slug, alternates, otherUrl } = Astro.props;
+const t = useTranslations(lang);
+const { Content } = await render(entry);
+const dateStr = formatDate(entry.data.date);
+const minutes = readingMinutes(entry.body, lang);
+const other = otherLocale(lang);
+const navAlternates: Partial<Record<Locale, string>> = {
+  ...alternates,
+  ...(otherUrl ? {} : { [other]: `/${other}/blog/` }),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={entry.data.title}
+  description={entry.data.description}
+  section="writing"
+  alternates={navAlternates}
+>
+  <PageHead title={entry.data.title} lead={entry.data.description} />
+
+  <div class="row grid post-detail">
+    <aside class="post-meta">
+      <dl class="facts">
+        <div>
+          <dt class="sr-only">Date</dt>
+          <dd>
+            <time datetime={dateStr}>{dateStr}</time>
+          </dd>
+        </div>
+        <div>
+          <dt class="sr-only">Reading time</dt>
+          <dd class="meta">{t('post.minutes')(minutes)}</dd>
+        </div>
+        {
+          entry.data.tags.length > 0 && (
+            <div>
+              <dt class="sr-only">Tags</dt>
+              <dd class="meta">{entry.data.tags.join(', ')}</dd>
+            </div>
+          )
+        }
+        <div>
+          {
+            otherUrl ? (
+              <a href={otherUrl} hreflang={other} lang={other}>
+                {t('post.translation')}
+              </a>
+            ) : (
+              <p class="meta">{t('post.onlyIn')}</p>
+            )
+          }
+        </div>
+      </dl>
+    </aside>
+
+    <div class="post-content">
+      <article class="prose">
+        <Content />
+      </article>
+      <p class="back">
+        <a href={`/${lang}/blog/`}>{t('post.back')}</a>
+      </p>
+    </div>
+  </div>
+
+  <Comments lang={lang} term={slug} />
+</BaseLayout>
+
+<style>
+  .post-meta {
+    grid-column: 1 / span 3;
+  }
+
+  .post-content {
+    grid-column: 4 / span 7;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .back {
+    font-weight: 700;
+  }
+
+  @media (max-width: 52rem) {
+    .post-meta,
+    .post-content {
+      grid-column: 1 / -1;
+    }
+
+    .facts {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-3);
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--steel);
+    }
+  }
+</style>

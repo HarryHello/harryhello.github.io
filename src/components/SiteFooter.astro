@@ -1,0 +1,118 @@
+---
+import { githubUrl } from '@/config';
+import { useTranslations, type Locale } from '@/i18n/ui';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer grid no-print">
+  <p class="copy">© {year} HarryHello</p>
+  <ul class="links" role="list">
+    <li><a href={githubUrl()}>GitHub</a></li>
+    <li><a href={`/${lang}/rss.xml`}>{t('writing.rss')}</a></li>
+    <li><a href={githubUrl('harryhello.github.io')}>{t('footer.source')}</a></li>
+  </ul>
+  <p class="grid-toggle">
+    <button type="button" aria-pressed="false" data-grid-toggle>{t('footer.grid')}</button>
+    <span class="meta">{t('footer.gridHint')}</span>
+  </p>
+</footer>
+
+<div class="grid-overlay no-print" aria-hidden="true" hidden data-grid-overlay>
+  <div class="grid">
+    {Array.from({ length: 12 }, () => <span />)}
+  </div>
+</div>
+
+<script>
+  const overlay = document.querySelector<HTMLElement>('[data-grid-overlay]');
+  const button = document.querySelector<HTMLButtonElement>('[data-grid-toggle]');
+
+  function setGrid(on: boolean) {
+    if (!overlay || !button) return;
+    overlay.hidden = !on;
+    button.setAttribute('aria-pressed', String(on));
+    try {
+      sessionStorage.setItem('grid', on ? '1' : '0');
+    } catch {}
+  }
+
+  try {
+    if (sessionStorage.getItem('grid') === '1') setGrid(true);
+  } catch {}
+
+  button?.addEventListener('click', () => setGrid(Boolean(overlay?.hidden)));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'g' && event.key !== 'G') return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const target = event.target as HTMLElement;
+    if (target.closest('input, textarea, select, [contenteditable]')) return;
+    setGrid(Boolean(overlay?.hidden));
+  });
+</script>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-6);
+    padding-block: var(--space-3) var(--space-4);
+    border-top: var(--rule);
+    row-gap: var(--space-2);
+    font-size: var(--fs--1);
+    align-items: baseline;
+  }
+  .copy {
+    grid-column: 1 / span 3;
+  }
+  .links {
+    grid-column: 4 / span 6;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+  }
+  .grid-toggle {
+    grid-column: 10 / -1;
+    justify-self: end;
+    display: flex;
+    gap: 0.6em;
+    align-items: baseline;
+  }
+  .grid-toggle button {
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 0.14em;
+    text-underline-offset: 0.18em;
+  }
+  .grid-toggle button[aria-pressed='true'] {
+    background: var(--signal);
+    color: var(--on-signal);
+  }
+
+  @media (max-width: 52rem) {
+    .copy,
+    .links,
+    .grid-toggle {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
+
+  .grid-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .grid-overlay .grid {
+    height: 100%;
+  }
+  .grid-overlay span {
+    background: color-mix(in srgb, var(--signal) 12%, transparent);
+    border-inline: 1px solid color-mix(in srgb, var(--signal) 45%, transparent);
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/noto-sans-sc';
+import '@fontsource-variable/jetbrains-mono';
+import archivoLatinUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import '@/styles/global.css';
+import SiteHeader, { type Section } from '@/components/SiteHeader.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+import { htmlLang, locales, useTranslations, type Locale } from '@/i18n/ui';
+
+interface Props {
+  lang: Locale;
+  title?: string;
+  description?: string;
+  section?: Section;
+  alternates: Partial<Record<Locale, string>>;
+}
+
+const { lang, title, description, section, alternates } = Astro.props;
+const t = useTranslations(lang);
+
+const pageTitle = title ? `${title} | HarryHello` : 'HarryHello';
+const pageDescription = description ?? t('site.description');
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : Astro.url.pathname;
+const xDefault = Astro.site ? new URL('/en/', Astro.site).toString() : '/en/';
+---
+
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonical} />
+    {
+      locales.map((l) => {
+        const href = alternates[l];
+        if (!href) return null;
+        const abs = Astro.site ? new URL(href, Astro.site).toString() : href;
+        return <link rel="alternate" hreflang={htmlLang[l]} href={abs} />;
+      })
+    }
+    <link rel="alternate" hreflang="x-default" href={xDefault} />
+    <link rel="alternate" type="application/rss+xml" title={`HarryHello (${lang})`} href={`/${lang}/rss.xml`} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#eef0ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15181b" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href={archivoLatinUrl} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <SiteHeader lang={lang} section={section} alternates={alternates} />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter lang={lang} />
+  </body>
+</html>

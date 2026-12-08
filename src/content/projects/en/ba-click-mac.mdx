@@ -1,0 +1,40 @@
+---
+title: ba-click-mac
+summary: The click effect and cursor trail from Blue Archive, rebuilt as a native macOS app with Swift and Metal.
+status: released
+order: 1
+started: 2026-08-18
+repo: ba-click-mac
+stack:
+  - Swift
+  - Metal
+  - AppKit
+links:
+  - label: Releases
+    url: https://github.com/HarryHello/ba-click-mac/releases/latest
+---
+
+`ba-click-mac` recreates the click particles and cursor trail from *Blue Archive* as a macOS menu bar application, ported from the [ba-click-fx](https://github.com/CialloKing/ba-click-fx) web version.
+
+## How it renders
+
+For every attached display, the app creates a transparent, borderless, click-through overlay that never steals focus. Global mouse events are captured with AppKit's global event monitor and routed to the overlay under the cursor.
+
+Metal draws the click disk, rotating dissolve arcs, flying shards, and tapered cursor trail using the original textures from `ba-click-fx`, followed by a multi-pass port of the `MXFinalBloom` glow pipeline.
+
+## macOS integration
+
+- Persistent per-display `NSPanel` windows (`fullScreenAuxiliary`) carry the overlay into fullscreen Spaces, so effects keep working over fullscreen video or games.
+- Lives in the menu bar as an `.accessory` app without a Dock icon, paired with a native settings panel (Liquid Glass styling on macOS 26+) for trail width, click size, brightness, opacity, and target frame rate (24–240 fps).
+- Stops rendering when idle and skips displays with no active particles; includes an optional plugged-in-only battery saver mode.
+- Independent toggles for right-click and middle-click effects, launch at login, automatic update checks, and UI localizations in Chinese, English, and Japanese.
+
+## Install
+
+Requires macOS 14 or later.
+
+```sh
+brew install --cask harryhello/tap/ba-click
+```
+
+DMG builds for Apple Silicon and Intel are also published on [GitHub Releases](https://github.com/HarryHello/ba-click-mac/releases/latest).

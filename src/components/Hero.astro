@@ -1,0 +1,166 @@
+---
+import Name from './Name.astro';
+import { useTranslations, type Locale } from '@/i18n/ui';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const tools = [
+  'Swift',
+  'Metal',
+  'AppKit',
+  'Go',
+  'Bubble Tea',
+  'Vue',
+  'TypeScript',
+  'Python',
+  'FastAPI',
+  'Java',
+  'Fabric',
+  'NeoForge',
+];
+---
+
+<section class="hero">
+  <div class="wedge no-print" aria-hidden="true"></div>
+  <div class="hero-inner grid">
+    <h1 class="hero-name"><Name /></h1>
+    <p class="hero-lede">{t('home.lede')}</p>
+  </div>
+  <div class="band no-print">
+    <ul role="list" aria-label={t('home.tools')}>
+      {tools.map((tool) => <li>{tool}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(88svh, 60rem);
+    padding-top: var(--space-5);
+    padding-bottom: clamp(9rem, 17vw, 15rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow-x: clip;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    row-gap: var(--space-3);
+  }
+
+  .hero-name {
+    grid-column: 1 / -1;
+    font-weight: 900;
+    font-stretch: 125%;
+    letter-spacing: -0.035em;
+    line-height: 0.85;
+    font-size: clamp(2.35rem, 9.8vw, 11.2rem);
+  }
+
+  .hero-lede {
+    grid-column: 1 / span 6;
+    font-size: var(--fs-1);
+    line-height: 1.4;
+    max-width: 34ch;
+    font-weight: 450;
+  }
+
+  .wedge {
+    position: absolute;
+    top: clamp(1rem, 4vw, 3rem);
+    right: -4vw;
+    width: 55vw;
+    height: 34vw;
+    background: var(--signal);
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    transform: rotate(var(--tilt));
+    z-index: 1;
+    pointer-events: none;
+    animation: wedge-in 900ms var(--ease-out) both;
+  }
+
+  .band {
+    position: absolute;
+    left: -35vw;
+    bottom: clamp(3rem, 7vw, 6.5rem);
+    width: 170vw;
+    background: var(--band);
+    color: var(--on-band);
+    padding-block: clamp(0.85rem, 1.8vw, 1.4rem);
+    padding-left: calc(35vw + var(--margin));
+    padding-right: var(--margin);
+    transform: rotate(var(--tilt));
+    transform-origin: center;
+    z-index: 3;
+    animation: band-in 900ms var(--ease-out) 120ms both;
+  }
+
+  .band ul {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: clamp(1.5rem, 3.2vw, 3.2rem);
+    font-weight: 700;
+    font-stretch: 125%;
+    font-size: var(--fs-2);
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+
+  @keyframes wedge-in {
+    from {
+      transform: rotate(var(--tilt)) translateX(60vw);
+    }
+    to {
+      transform: rotate(var(--tilt)) translateX(0);
+    }
+  }
+
+  @keyframes band-in {
+    from {
+      transform: rotate(var(--tilt)) translateX(-60vw);
+    }
+    to {
+      transform: rotate(var(--tilt)) translateX(0);
+    }
+  }
+
+  @media (max-width: 52rem) {
+    .hero {
+      min-height: 30rem;
+      padding-top: var(--space-4);
+      padding-bottom: 8.5rem;
+    }
+
+    .hero-name {
+      font-size: clamp(2.15rem, 10vw, 4.5rem);
+    }
+
+    .hero-lede {
+      grid-column: 1 / -1;
+    }
+
+    .wedge {
+      width: 68vw;
+      height: 44vw;
+      top: 3.5rem;
+      right: -12vw;
+    }
+
+    .band {
+      bottom: 2.5rem;
+    }
+
+    .band ul {
+      font-size: var(--fs-1);
+      gap: 1.35rem;
+    }
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+/**
+ * The site name. A second "o" slides out on hover or keyboard focus of the
+ * nearest link, turning HarryHello into HarryHelloo.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span class:list={['name', className]}>HarryHello<span class="name-o" aria-hidden="true"><span>o</span></span></span>
+
+<style>
+  .name {
+    white-space: nowrap;
+  }
+  .name-o {
+    display: inline-grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns 320ms var(--ease-out);
+    vertical-align: bottom;
+  }
+  .name-o > span {
+    overflow: hidden;
+    color: var(--signal);
+  }
+  .name:hover .name-o,
+  :global(a:focus-visible) .name-o {
+    grid-template-columns: 1fr;
+  }
+</style>

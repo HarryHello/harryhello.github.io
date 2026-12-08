@@ -1,0 +1,32 @@
+---
+title: MTCL
+summary: Mada's TUI Craft Launcher：使用 Go 编写的终端 Minecraft Java 版启动器，底层预留了接口以便日后接入其他前端。
+status: in-development
+order: 4
+started: 2026-11-22
+repo: MTCL
+stack:
+  - Go
+  - Bubble Tea
+---
+
+MTCL（*Mada's TUI Craft Launcher*）是一个运行在终端里的 *Minecraft: Java Edition* 启动器，使用 Go 和 Bubble Tea v2 构建。
+
+## 架构思路
+
+实例发现、版本安装、整合包解析、下载任务和账号管理等核心逻辑都封装在独立的 Go 接口之后，方便以后在不重写核心代码的前提下接入图形界面或其他形式的前端。
+
+## 已实现的功能
+
+- **多游戏目录管理：** 在同一个列表里管理多个 Minecraft 根目录，支持目录别名与分目录的版本隔离策略。
+- **版本与模组加载器：** 安装正式版、快照或旧版原版游戏，以及 Fabric、Quilt、Forge 和 NeoForge。
+- **整合包与资源浏览：** 直接在终端内浏览 Modrinth 或 CurseForge 的模组、资源包与光影，支持导入 Modrinth（`.mrpack`）、CurseForge、MultiMC/Prism、HMCL、MCBBS 与 PCL 整合包。
+- **账号与终端图像：** 支持微软正版、第三方与离线账号；支持键盘与鼠标操作；在 Kitty、iTerm2 或 Sixel 终端中显示加载器图标与玩家头像（不支持时回退到彩色半块字符），并提供英文与简体中文界面。
+
+## 本地运行
+
+需要 Go 1.26 或更高版本：
+
+```sh
+go run ./cmd/mtcl
+```

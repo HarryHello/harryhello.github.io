@@ -1,0 +1,101 @@
+:root {
+  --astro-code-foreground: var(--code-fg);
+  --astro-code-background: var(--graphite);
+  --astro-code-token-constant: #8fb8ff;
+  --astro-code-token-string: #9fe0c9;
+  --astro-code-token-comment: #7c868e;
+  --astro-code-token-keyword: #6cc4ff;
+  --astro-code-token-parameter: #e4e8e6;
+  --astro-code-token-function: #ffffff;
+  --astro-code-token-string-expression: #9fe0c9;
+  --astro-code-token-punctuation: #b6bec4;
+  --astro-code-token-link: #6cc4ff;
+}
+
+.prose {
+  max-width: 68ch;
+}
+
+:root:lang(zh) .prose {
+  max-width: 40em;
+}
+
+.prose > * + * {
+  margin-top: 1em;
+}
+
+.prose h2 {
+  font-size: var(--fs-2);
+  margin-top: var(--space-5);
+  margin-bottom: 0.4em;
+  font-stretch: 110%;
+}
+
+:root:lang(zh) .prose h2 {
+  font-stretch: normal;
+}
+
+.prose h3 {
+  font-size: var(--fs-1);
+  margin-top: var(--space-4);
+  margin-bottom: 0.3em;
+}
+
+.prose h2:first-child,
+.prose h3:first-child {
+  margin-top: 0;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.2em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose blockquote {
+  border-left: 6px solid var(--signal);
+  padding-left: 1em;
+  color: var(--steel-ink);
+}
+
+.prose :not(pre) > code {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  padding: 0.1em 0.35em;
+}
+
+.prose pre.astro-code {
+  background: var(--graphite) !important;
+  color: var(--code-fg) !important;
+  padding: var(--space-3);
+  overflow-x: auto;
+  border-left: 6px solid var(--signal);
+  font-size: 0.85em;
+  line-height: 1.6;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.55rem 0.75rem 0.55rem 0;
+  border-bottom: 1px solid var(--steel);
+  vertical-align: top;
+}
+
+.prose th {
+  font-weight: 700;
+  border-bottom: var(--rule);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--steel);
+  margin-block: var(--space-4);
+}

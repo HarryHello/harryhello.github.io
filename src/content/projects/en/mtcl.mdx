@@ -1,0 +1,32 @@
+---
+title: MTCL
+summary: "Mada's TUI Craft Launcher: a Minecraft Java Edition launcher that runs in the terminal, written in Go. The launcher core sits behind interfaces so other frontends can be added later."
+status: in-development
+order: 4
+started: 2026-11-22
+repo: MTCL
+stack:
+  - Go
+  - Bubble Tea
+---
+
+MTCL (*Mada's TUI Craft Launcher*) is a terminal user interface launcher for *Minecraft: Java Edition*, built with Go and Bubble Tea v2.
+
+## Design
+
+The launcher logic—instance discovery, version installation, modpack parsing, downloads, and account management—is separated behind internal Go interfaces so the terminal UI can be joined by other frontends later without rewriting the core.
+
+## Features in place
+
+- **Multiple game roots:** organize instances across several Minecraft directories with aliases and per-root version isolation policies.
+- **Versions and loaders:** install vanilla releases, snapshots, and older versions alongside Fabric, Quilt, Forge, or NeoForge.
+- **Modpacks and resources:** browse Modrinth or CurseForge directly, or import archives in Modrinth (`.mrpack`), CurseForge, MultiMC/Prism, HMCL, MCBBS, and PCL formats.
+- **Accounts and terminal graphics:** Microsoft, third-party, and offline accounts; full keyboard and mouse navigation; loader icons and avatars via Kitty, iTerm2, or Sixel graphics with a colored half-block fallback; English and Simplified Chinese UI.
+
+## Running locally
+
+Requires Go 1.26 or later:
+
+```sh
+go run ./cmd/mtcl
+```
