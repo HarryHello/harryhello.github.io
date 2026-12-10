@@ -57,6 +57,12 @@ const nav = [
   </ul>
 </header>
 
+<div class="header-o-base grid no-print" aria-hidden="true">
+  <span class="home-ghost">
+    <span class="ghost-base">HarryHello</span><span class="ghost-o"><span>o</span></span>
+  </span>
+</div>
+
 <script>
   // Remember an explicit language choice so the root URL can honour it.
   document.querySelectorAll<HTMLAnchorElement>('[data-set-lang]').forEach((link) => {
@@ -66,6 +72,47 @@ const nav = [
       } catch {}
     });
   });
+
+  // Track whether the page has scrolled past the top so the sticky header shows its backdrop.
+  const syncScrolled = () => {
+    if (window.scrollY > 4) {
+      document.documentElement.dataset.scrolled = 'true';
+    } else {
+      delete document.documentElement.dataset.scrolled;
+    }
+  };
+  syncScrolled();
+  window.addEventListener('scroll', syncScrolled, { passive: true });
+
+  // Mirror hover/focus state of the header home link so layered "o" masks stay in sync.
+  const homeLink = document.querySelector<HTMLAnchorElement>('.site-header .home');
+  if (homeLink) {
+    let hovered = false;
+    let focused = false;
+    const syncHover = () => {
+      if (hovered || focused) {
+        document.documentElement.dataset.homeHover = 'true';
+      } else {
+        delete document.documentElement.dataset.homeHover;
+      }
+    };
+    homeLink.addEventListener('mouseenter', () => {
+      hovered = true;
+      syncHover();
+    });
+    homeLink.addEventListener('mouseleave', () => {
+      hovered = false;
+      syncHover();
+    });
+    homeLink.addEventListener('focus', () => {
+      focused = homeLink.matches(':focus-visible');
+      syncHover();
+    });
+    homeLink.addEventListener('blur', () => {
+      focused = false;
+      syncHover();
+    });
+  }
 </script>
 
 <style>
@@ -73,11 +120,88 @@ const nav = [
     align-items: baseline;
     padding-block: var(--space-2);
     font-size: var(--fs-0);
-    position: relative;
-    z-index: 3;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    transition: color 240ms ease;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    z-index: -1;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--steel);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+  :global(html[data-scrolled='true']) .site-header::before {
+    opacity: 1;
   }
   .site-header a {
     text-decoration: none;
+  }
+
+  :global(html[data-hero-ready='true']:not([data-scrolled='true'])) .site-header .home :global(.name-o > span) {
+    color: transparent;
+  }
+
+  :global(html[data-hero-state='statement']) .site-header {
+    color: var(--on-signal);
+  }
+  :global(html[data-hero-state='statement']) .site-header .nav a[aria-current='page'],
+  :global(html[data-hero-state='statement']) .site-header .langs [aria-current] {
+    border-bottom-color: var(--on-signal);
+  }
+  :global(html[data-hero-state='statement']) .site-header .nav a:hover,
+  :global(html[data-hero-state='statement']) .site-header .langs a:hover {
+    border-bottom-color: var(--on-signal);
+  }
+
+  /* Base blue "o" layer behind the fixed Hero curtain (visible at top of Slide 3: content) */
+  .header-o-base {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 15;
+    padding-block: var(--space-2);
+    font-size: var(--fs-0);
+    align-items: baseline;
+    pointer-events: none;
+    user-select: none;
+  }
+  :global(html[data-hero-ready='true']:not([data-scrolled='true'])) .header-o-base {
+    display: grid;
+  }
+  .home-ghost {
+    grid-column: 1 / span 4;
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: var(--fs-1);
+    letter-spacing: -0.01em;
+    justify-self: start;
+    white-space: nowrap;
+  }
+  .ghost-base {
+    color: transparent;
+  }
+  .ghost-o {
+    display: inline-grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns 320ms var(--ease-out);
+    vertical-align: bottom;
+  }
+  .ghost-o > span {
+    overflow: hidden;
+    color: var(--signal);
+  }
+  :global(html[data-home-hover='true']) .ghost-o {
+    grid-template-columns: 1fr;
   }
 
   .skip {
@@ -141,7 +265,8 @@ const nav = [
   }
 
   @media (max-width: 52rem) {
-    .home {
+    .home,
+    .home-ghost {
       grid-column: 1 / -1;
     }
     .nav {

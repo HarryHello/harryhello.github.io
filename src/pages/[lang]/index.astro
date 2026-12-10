@@ -23,7 +23,7 @@ const profileText =
 <BaseLayout lang={lang} section="home" alternates={{ en: '/en/', zh: '/zh/' }}>
   <Hero lang={lang} />
 
-  <div class="unfold">
+  <div class="unfold" data-unfold>
     <section class="row grid" aria-labelledby="heading-projects">
       <h2 id="heading-projects" class="row-label">{t('home.projects')}</h2>
       <div class="row-body section-stack">
@@ -57,6 +57,90 @@ const profileText =
   </div>
 </BaseLayout>
 
+<script>
+  const unfold = document.querySelector<HTMLElement>('[data-unfold]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (unfold && 'IntersectionObserver' in window && !reduceMotion.matches) {
+    unfold.dataset.revealReady = 'true';
+
+    const rows = Array.from(unfold.querySelectorAll<HTMLElement>('.row'));
+    const items = Array.from(unfold.querySelectorAll<HTMLElement>('.project-item'));
+    let observer: IntersectionObserver | null = null;
+    let startTimer: number | undefined;
+
+    const resetReveals = () => {
+      window.clearTimeout(startTimer);
+      observer?.disconnect();
+      observer = null;
+      unfold.dataset.resetting = 'true';
+      for (const row of rows) {
+        delete row.dataset.revealed;
+      }
+      for (const item of items) {
+        delete item.dataset.revealed;
+        item.style.removeProperty('--reveal-delay');
+      }
+      // Force style flush while hidden behind the blue curtain, then re-enable transitions.
+      void unfold.offsetHeight;
+      delete unfold.dataset.resetting;
+    };
+
+    const startObserving = (delayMs = 0) => {
+      window.clearTimeout(startTimer);
+      observer?.disconnect();
+
+      const run = () => {
+        observer = new IntersectionObserver(
+          (entries) => {
+            let itemOrder = 0;
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              if (el.classList.contains('project-item')) {
+                el.style.setProperty('--reveal-delay', `${itemOrder * 70}ms`);
+                itemOrder += 1;
+              }
+              el.dataset.revealed = 'true';
+              observer?.unobserve(el);
+            }
+          },
+          {
+            threshold: 0.12,
+            rootMargin: '0px 0px -6% 0px',
+          },
+        );
+
+        for (const row of rows) {
+          if (row.dataset.revealed !== 'true') observer.observe(row);
+        }
+        for (const item of items) {
+          if (item.dataset.revealed !== 'true') observer.observe(item);
+        }
+      };
+
+      if (delayMs > 0) {
+        startTimer = window.setTimeout(run, delayMs);
+      } else {
+        run();
+      }
+    };
+
+    const heroCover = document.querySelector<HTMLElement>('[data-hero-cover]');
+    if (!heroCover || heroCover.dataset.state === 'content') {
+      startObserving(0);
+    }
+
+    window.addEventListener('hero:content-visible', () => {
+      startObserving(120);
+    });
+
+    window.addEventListener('hero:content-hidden', () => {
+      resetReveals();
+    });
+  }
+</script>
+
 <style>
   .section-stack {
     display: flex;
@@ -82,52 +166,44 @@ const profileText =
     font-weight: 700;
   }
 
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .unfold .row {
-        position: relative;
-        border-top-color: transparent;
-      }
-
-      .unfold .row::before {
-        content: '';
-        position: absolute;
-        inset: 0 0 auto 0;
-        height: 2px;
-        background: var(--ink);
-        transform-origin: 0 50%;
-        animation: rule-draw linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 100%;
-      }
-
-      .unfold :global(.project-item) {
-        transform-origin: 0 100%;
-        animation: snap-in linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 35%;
-      }
+  @media (prefers-reduced-motion: no-preference) {
+    .unfold[data-reveal-ready='true'][data-resetting='true'] .row::before,
+    .unfold[data-reveal-ready='true'][data-resetting='true'] :global(.project-item) {
+      transition: none !important;
     }
-  }
 
-  @keyframes rule-draw {
-    from {
+    .unfold[data-reveal-ready='true'] .row {
+      position: relative;
+      border-top-color: transparent;
+    }
+
+    .unfold[data-reveal-ready='true'] .row::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: var(--ink);
+      transform-origin: 0 50%;
       transform: scaleX(0);
+      transition: transform 680ms var(--ease-out);
+      will-change: transform;
     }
-    to {
+
+    .unfold[data-reveal-ready='true'] .row[data-revealed='true']::before {
       transform: scaleX(1);
     }
-  }
 
-  @keyframes snap-in {
-    from {
+    .unfold[data-reveal-ready='true'] :global(.project-item) {
+      transform-origin: 0 100%;
       opacity: 0;
-      transform: translateX(16vw) rotate(-14deg);
+      transform: translateX(14vw) rotate(-14deg);
+      transition:
+        opacity 480ms var(--ease-out) var(--reveal-delay, 0ms),
+        transform 620ms var(--ease-out) var(--reveal-delay, 0ms);
+      will-change: transform, opacity;
     }
-    55% {
-      opacity: 1;
-    }
-    to {
+
+    .unfold[data-reveal-ready='true'] :global(.project-item[data-revealed='true']) {
       opacity: 1;
       transform: none;
     }

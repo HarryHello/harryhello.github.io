@@ -27,9 +27,16 @@ const reel = [...tools, ...tools];
 const lines = t('home.statement');
 ---
 
-<section class="cover" aria-labelledby="cover-name">
+<section class="cover" aria-labelledby="cover-name" data-hero-cover>
   <div class="cover-stage">
     <div class="cover-half cover-top">
+      <div class="hero-o-counter hero-o-counter-top no-print" aria-hidden="true">
+        <div class="hero-o-header grid">
+          <span class="hero-o-home">
+            <span class="hero-o-base">HarryHello</span><span class="hero-o-glyph hero-o-blue"><span>o</span></span>
+          </span>
+        </div>
+      </div>
       <div class="wedge no-print" aria-hidden="true"></div>
       <div class="grid cover-grid">
         <h1 id="cover-name" class="cover-name"><Name /></h1>
@@ -41,7 +48,6 @@ const lines = t('home.statement');
       <div class="grid cover-grid">
         <p class="cover-name"><Name /></p>
       </div>
-      <p class="cover-cue">{t('home.scrollCue')}</p>
     </div>
 
     <div class="band no-print">
@@ -55,16 +61,264 @@ const lines = t('home.statement');
         </div>
       </div>
     </div>
+
+    <button type="button" class="cover-cue no-print" data-hero-cue>{t('home.scrollCue')}</button>
   </div>
 
   <div class="cover-under">
+    <div class="hero-o-counter hero-o-counter-under no-print" aria-hidden="true">
+      <div class="hero-o-header grid">
+        <span class="hero-o-home">
+          <span class="hero-o-base">HarryHello</span><span class="hero-o-glyph hero-o-white"><span>o</span></span>
+        </span>
+      </div>
+    </div>
     <div class="grid">
       <p class="statement">
         {lines.map((line) => <span class="statement-line">{line}</span>)}
       </p>
     </div>
+    <button type="button" class="cover-cue under-cue no-print" data-under-cue>{t('home.scrollCue')}</button>
   </div>
 </section>
+
+<script>
+  type HeroState = 'closed' | 'statement' | 'content';
+
+  const cover = document.querySelector<HTMLElement>('[data-hero-cover]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (cover && !reduceMotion.matches) {
+    const coverCue = cover.querySelector<HTMLButtonElement>('[data-hero-cue]');
+    const underCue = cover.querySelector<HTMLButtonElement>('[data-under-cue]');
+    const root = document.documentElement;
+
+    const TO_STATEMENT_MS = 980;
+    const TO_CLOSED_MS = 820;
+    const TO_CONTENT_MS = 680;
+    const TOP_SETTLE_MS = 280;
+
+    let state: HeroState =
+      window.scrollY > 12 || Boolean(window.location.hash) ? 'content' : 'closed';
+    let animating = false;
+    let animTimer: number | undefined;
+    let hideTimer: number | undefined;
+    let wasAwayFromTop = window.scrollY > 4;
+    let reachedTopAt = performance.now() - TOP_SETTLE_MS;
+    let touchStartY: number | null = null;
+
+    const syncUi = (prevState?: HeroState) => {
+      cover.dataset.state = state;
+      root.dataset.heroState = state;
+      root.style.overflowY = state === 'content' ? '' : 'hidden';
+
+      if (coverCue) {
+        const hidden = state !== 'closed';
+        coverCue.tabIndex = hidden ? -1 : 0;
+        coverCue.setAttribute('aria-hidden', String(hidden));
+      }
+      if (underCue) {
+        const hidden = state !== 'statement';
+        underCue.tabIndex = hidden ? -1 : 0;
+        underCue.setAttribute('aria-hidden', String(hidden));
+      }
+
+      if (state === 'content') {
+        window.clearTimeout(hideTimer);
+        window.dispatchEvent(new CustomEvent('hero:content-visible'));
+      } else if (prevState === 'content') {
+        window.clearTimeout(hideTimer);
+        hideTimer = window.setTimeout(() => {
+          if (state !== 'content') {
+            window.dispatchEvent(new CustomEvent('hero:content-hidden'));
+          }
+        }, TO_CONTENT_MS);
+      }
+    };
+
+    if (state === 'content') {
+      cover.dataset.instant = 'true';
+    }
+    root.dataset.heroReady = 'true';
+    cover.dataset.slideReady = 'true';
+    syncUi();
+    if (state === 'content') {
+      requestAnimationFrame(() => {
+        delete cover.dataset.instant;
+      });
+    }
+
+    const lockAnimation = (ms: number) => {
+      animating = true;
+      window.clearTimeout(animTimer);
+      animTimer = window.setTimeout(() => {
+        animating = false;
+      }, ms);
+    };
+
+    const setState = (next: HeroState, durationMs: number) => {
+      if (state === next) return;
+      const prev = state;
+      state = next;
+      syncUi(prev);
+      if (durationMs > 0) {
+        lockAnimation(durationMs);
+      }
+    };
+
+    const stepForward = () => {
+      if (state === 'closed') {
+        setState('statement', TO_STATEMENT_MS);
+      } else if (state === 'statement') {
+        setState('content', TO_CONTENT_MS);
+      }
+    };
+
+    const stepBackward = () => {
+      if (state === 'content') {
+        setState('statement', TO_CONTENT_MS);
+      } else if (state === 'statement') {
+        setState('closed', TO_CLOSED_MS);
+      }
+    };
+
+    const atTop = () => window.scrollY <= 4;
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (window.scrollY > 4) {
+          wasAwayFromTop = true;
+          if (state !== 'content' && !animating && window.scrollY > 12) {
+            setState('content', 0);
+          }
+        } else if (wasAwayFromTop) {
+          wasAwayFromTop = false;
+          reachedTopAt = performance.now();
+        }
+      },
+      { passive: true },
+    );
+
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.ctrlKey || Math.abs(e.deltaY) < 4) return;
+
+        if (animating) {
+          e.preventDefault();
+          return;
+        }
+
+        if (state !== 'content') {
+          e.preventDefault();
+          if (e.deltaY > 0) {
+            stepForward();
+          } else {
+            stepBackward();
+          }
+          return;
+        }
+
+        if (atTop() && e.deltaY < 0) {
+          if (performance.now() - reachedTopAt < TOP_SETTLE_MS) {
+            return;
+          }
+          e.preventDefault();
+          stepBackward();
+        }
+      },
+      { passive: false },
+    );
+
+    window.addEventListener(
+      'touchstart',
+      (e) => {
+        touchStartY = e.touches.length === 1 ? e.touches[0].clientY : null;
+      },
+      { passive: true },
+    );
+
+    window.addEventListener(
+      'touchmove',
+      (e) => {
+        if (animating) {
+          e.preventDefault();
+          return;
+        }
+        if (touchStartY === null || e.touches.length !== 1) return;
+        const delta = touchStartY - e.touches[0].clientY;
+
+        if (state !== 'content') {
+          if (Math.abs(delta) > 18) {
+            e.preventDefault();
+            touchStartY = null;
+            if (delta > 0) {
+              stepForward();
+            } else {
+              stepBackward();
+            }
+          }
+          return;
+        }
+
+        if (atTop() && delta < -28) {
+          if (performance.now() - reachedTopAt < TOP_SETTLE_MS) return;
+          e.preventDefault();
+          touchStartY = null;
+          stepBackward();
+        }
+      },
+      { passive: false },
+    );
+
+    window.addEventListener(
+      'touchend',
+      () => {
+        touchStartY = null;
+      },
+      { passive: true },
+    );
+
+    window.addEventListener('keydown', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) {
+        return;
+      }
+
+      if (animating) {
+        if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) {
+          e.preventDefault();
+        }
+        return;
+      }
+
+      if (state !== 'content') {
+        if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          stepForward();
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+          e.preventDefault();
+          stepBackward();
+        }
+        return;
+      }
+
+      if (atTop() && (e.key === 'ArrowUp' || e.key === 'PageUp')) {
+        e.preventDefault();
+        stepBackward();
+      }
+    });
+
+    coverCue?.addEventListener('click', () => {
+      if (!animating) stepForward();
+    });
+
+    underCue?.addEventListener('click', () => {
+      if (!animating) stepForward();
+    });
+  }
+</script>
 
 <style>
   .cover {
@@ -83,7 +337,7 @@ const lines = t('home.statement');
     position: absolute;
     inset: 0;
     background: var(--paper);
-    padding-top: var(--space-5);
+    padding-top: clamp(5.25rem, 10vw, 7rem);
   }
 
   .cover-top {
@@ -114,9 +368,62 @@ const lines = t('home.statement');
     display: none;
   }
 
+  /* Layered header "o" masks (hidden unless slide mode is active) */
+  .hero-o-counter {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-o-header {
+    align-items: baseline;
+    padding-block: var(--space-2);
+    font-size: var(--fs-0);
+  }
+
+  .hero-o-home {
+    grid-column: 1 / span 4;
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: var(--fs-1);
+    letter-spacing: -0.01em;
+    justify-self: start;
+    white-space: nowrap;
+  }
+
+  .hero-o-base {
+    color: transparent;
+  }
+
+  .hero-o-glyph {
+    display: inline-grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns 320ms var(--ease-out);
+    vertical-align: bottom;
+  }
+
+  .hero-o-glyph > span {
+    overflow: hidden;
+  }
+
+  .hero-o-blue > span {
+    color: var(--signal);
+  }
+
+  .hero-o-white > span {
+    color: #ffffff;
+  }
+
+  :global(html[data-home-hover='true']) .hero-o-glyph {
+    grid-template-columns: 1fr;
+  }
+
   .wedge {
     position: absolute;
-    top: clamp(1rem, 4vw, 3rem);
+    top: clamp(4.5rem, 8vw, 6.5rem);
     right: -4vw;
     width: 55vw;
     height: 34vw;
@@ -226,6 +533,14 @@ const lines = t('home.statement');
   }
 
   @media (max-width: 52rem) {
+    .hero-o-home {
+      grid-column: 1 / -1;
+    }
+
+    .cover-half {
+      padding-top: 6.5rem;
+    }
+
     .cover-name {
       font-size: clamp(2.15rem, 10vw, 4.5rem);
     }
@@ -233,7 +548,7 @@ const lines = t('home.statement');
     .wedge {
       width: 68vw;
       height: 44vw;
-      top: 3.5rem;
+      top: 6rem;
       right: -12vw;
     }
 
@@ -247,190 +562,232 @@ const lines = t('home.statement');
     }
   }
 
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .cover {
-        height: 340svh;
-        view-timeline-name: --cover;
-      }
-
-      .cover-stage {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-      }
-
-      .cover-under {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-        height: 100svh;
-        margin-top: -100svh;
-        padding-block: 0;
-        display: grid;
-        align-content: center;
-      }
-
-      .cover-top {
-        clip-path: polygon(
-          0 0,
-          100% 0,
-          100% calc(var(--seam) - var(--rise)),
-          0 calc(var(--seam) + var(--rise))
-        );
-      }
-
-      .cover-bottom {
-        display: block;
-        clip-path: polygon(
-          0 calc(var(--seam) + var(--rise)),
-          100% calc(var(--seam) - var(--rise)),
-          100% 100%,
-          0 100%
-        );
-      }
-
-      .cover-half,
-      .band-pull,
-      .cover-cue,
-      .statement-line,
-      .cover-under > .grid {
-        animation-timeline: --cover;
-        animation-range: contain 0% contain 100%;
-        animation-fill-mode: both;
-        animation-duration: auto;
-        animation-timing-function: linear;
-      }
-
-      .cover-top {
-        animation-name: split-top;
-      }
-
-      .cover-bottom {
-        animation-name: split-bottom;
-      }
-
-      .band-pull {
-        animation-name: pull-strip;
-      }
-
-      .cover-cue {
-        display: block;
-        position: absolute;
-        right: var(--margin);
-        bottom: var(--space-3);
-        color: var(--steel-ink);
-        font-size: var(--fs--1);
-        animation-name: cue-out;
-      }
-
-      .cover-under > .grid {
-        animation-name: under-settle;
-      }
-
-      .statement-line {
-        transform-origin: 0 100%;
-        animation-name: line-land;
-      }
-
-      .statement-line:nth-child(1) {
-        animation-range: contain 30% contain 52%;
-      }
-
-      .statement-line:nth-child(2) {
-        animation-range: contain 38% contain 60%;
-      }
-
-      .statement-line:nth-child(3) {
-        animation-range: contain 46% contain 68%;
-      }
-
-      .statement-line:nth-child(4) {
-        animation-range: contain 54% contain 76%;
-      }
-
-      @media (max-width: 52rem) {
-        .cover {
-          height: 300svh;
-        }
-      }
+  /* Three-slide time-driven curtain when JS is active and motion is allowed */
+  @media (prefers-reduced-motion: no-preference) {
+    .cover[data-slide-ready='true'] {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      height: 100svh;
+      overflow: clip;
     }
-  }
 
-  @keyframes split-top {
-    0%,
-    10% {
+    .cover[data-slide-ready='true'] .hero-o-counter {
+      display: block;
+    }
+
+    .cover[data-slide-ready='true'][data-instant='true'],
+    .cover[data-slide-ready='true'][data-instant='true'] * {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .cover[data-slide-ready='true'] .cover-stage {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      z-index: 2;
+    }
+
+    .cover[data-slide-ready='true'] .cover-under {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      padding-block: 0;
+      display: grid;
+      align-content: center;
+      transform: translateY(0);
+      transition: transform 660ms cubic-bezier(0.65, 0, 0.35, 1);
+      will-change: transform;
+    }
+
+    .cover[data-slide-ready='true'] .hero-o-counter-under {
+      transform: translateY(0);
+      transition: transform 660ms cubic-bezier(0.65, 0, 0.35, 1);
+      will-change: transform;
+    }
+
+    .cover[data-slide-ready='true'] .cover-top {
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(var(--seam) - var(--rise)),
+        0 calc(var(--seam) + var(--rise))
+      );
       transform: rotate(-14deg) translate(0, 0) rotate(14deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+      transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 80ms;
+      will-change: transform;
     }
-    44%,
-    100% {
-      transform: rotate(-14deg) translate(-18vw, -110svh) rotate(14deg);
-    }
-  }
 
-  @keyframes split-bottom {
-    0%,
-    10% {
+    .cover[data-slide-ready='true'] .hero-o-counter-top {
       transform: rotate(-14deg) translate(0, 0) rotate(14deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+      transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 80ms;
+      will-change: transform;
     }
-    44%,
-    100% {
-      transform: rotate(-14deg) translate(18vw, 110svh) rotate(14deg);
-    }
-  }
 
-  @keyframes pull-strip {
-    0%,
-    4% {
+    .cover[data-slide-ready='true'] .cover-bottom {
+      display: block;
+      clip-path: polygon(
+        0 calc(var(--seam) + var(--rise)),
+        100% calc(var(--seam) - var(--rise)),
+        100% 100%,
+        0 100%
+      );
+      transform: rotate(-14deg) translate(0, 0) rotate(14deg);
+      transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 80ms;
+      will-change: transform;
+    }
+
+    .cover[data-slide-ready='true'] .band-pull {
       transform: translateX(0);
-      animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+      transition: transform 420ms var(--ease-out) 420ms;
+      will-change: transform;
     }
-    30%,
-    100% {
-      transform: translateX(185vw);
-    }
-  }
 
-  @keyframes cue-out {
-    0% {
+    .cover[data-slide-ready='true'] .cover-cue {
+      display: block;
+      position: absolute;
+      right: var(--margin);
+      bottom: var(--space-3);
+      z-index: 4;
+      color: var(--steel-ink);
+      font-size: var(--fs--1);
       opacity: 1;
+      transition:
+        opacity 260ms ease-out 560ms,
+        color 180ms ease;
     }
-    6%,
-    100% {
-      opacity: 0;
-    }
-  }
 
-  @keyframes under-settle {
-    0%,
-    10% {
+    .cover[data-slide-ready='true'] .cover-cue:hover {
+      color: var(--ink);
+    }
+
+    .cover[data-slide-ready='true'] .under-cue {
+      color: var(--on-signal);
+      opacity: 0;
+      transition: opacity 220ms ease-out 0ms;
+    }
+
+    .cover[data-slide-ready='true'] .under-cue:hover {
+      color: var(--on-signal);
+      text-decoration: underline;
+    }
+
+    .cover[data-slide-ready='true'] .cover-under > .grid {
       transform: scale(1.06);
+      transition: transform 520ms var(--ease-out) 0ms;
+      will-change: transform;
     }
-    44%,
-    100% {
-      transform: scale(1);
-    }
-  }
 
-  @keyframes line-land {
-    from {
+    .cover[data-slide-ready='true'] .statement-line {
+      transform-origin: 0 100%;
       opacity: 0;
-      transform: translateX(30vw) rotate(-14deg);
+      transform: translateX(26vw) rotate(-14deg);
+      transition:
+        opacity 240ms ease-in 0ms,
+        transform 280ms ease-in 0ms;
+      will-change: transform, opacity;
     }
-    70% {
-      opacity: 1;
+
+    /* Slide 2 (statement) and Slide 3 (content): split cover stays open */
+    .cover[data-slide-ready='true'][data-state='statement'] .cover-stage,
+    .cover[data-slide-ready='true'][data-state='content'] .cover-stage {
+      pointer-events: none;
     }
-    to {
+
+    .cover[data-slide-ready='true'][data-state='statement'] .cover-cue:not(.under-cue),
+    .cover[data-slide-ready='true'][data-state='content'] .cover-cue:not(.under-cue) {
+      opacity: 0;
+      transition: opacity 200ms ease-out 0ms;
+    }
+
+    .cover[data-slide-ready='true'][data-state='statement'] .band-pull,
+    .cover[data-slide-ready='true'][data-state='content'] .band-pull {
+      transform: translateX(185vw);
+      transition: transform 440ms cubic-bezier(0.5, 0, 0.75, 0) 0ms;
+    }
+
+    .cover[data-slide-ready='true'][data-state='statement'] .cover-top,
+    .cover[data-slide-ready='true'][data-state='content'] .cover-top {
+      transform: rotate(-14deg) translate(-18vw, -115svh) rotate(14deg);
+      transition: transform 680ms cubic-bezier(0.65, 0, 0.35, 1) 150ms;
+    }
+
+    .cover[data-slide-ready='true'][data-state='statement'] .hero-o-counter-top,
+    .cover[data-slide-ready='true'][data-state='content'] .hero-o-counter-top {
+      transform: rotate(-14deg) translate(18vw, 115svh) rotate(14deg);
+      transition: transform 680ms cubic-bezier(0.65, 0, 0.35, 1) 150ms;
+    }
+
+    .cover[data-slide-ready='true'][data-state='statement'] .cover-bottom,
+    .cover[data-slide-ready='true'][data-state='content'] .cover-bottom {
+      transform: rotate(-14deg) translate(18vw, 115svh) rotate(14deg);
+      transition: transform 680ms cubic-bezier(0.65, 0, 0.35, 1) 150ms;
+    }
+
+    .cover[data-slide-ready='true'][data-state='statement'] .cover-under > .grid,
+    .cover[data-slide-ready='true'][data-state='content'] .cover-under > .grid {
+      transform: scale(1);
+      transition: transform 720ms var(--ease-out) 160ms;
+    }
+
+    .cover[data-slide-ready='true'][data-state='statement'] .statement-line,
+    .cover[data-slide-ready='true'][data-state='content'] .statement-line {
       opacity: 1;
       transform: none;
+      transition:
+        opacity 480ms var(--ease-out),
+        transform 580ms var(--ease-out);
+    }
+
+    .cover[data-slide-ready='true'][data-state='statement'] .statement-line:nth-child(1),
+    .cover[data-slide-ready='true'][data-state='content'] .statement-line:nth-child(1) {
+      transition-delay: 320ms;
+    }
+
+    .cover[data-slide-ready='true'][data-state='statement'] .statement-line:nth-child(2),
+    .cover[data-slide-ready='true'][data-state='content'] .statement-line:nth-child(2) {
+      transition-delay: 400ms;
+    }
+
+    .cover[data-slide-ready='true'][data-state='statement'] .statement-line:nth-child(3),
+    .cover[data-slide-ready='true'][data-state='content'] .statement-line:nth-child(3) {
+      transition-delay: 480ms;
+    }
+
+    .cover[data-slide-ready='true'][data-state='statement'] .statement-line:nth-child(4),
+    .cover[data-slide-ready='true'][data-state='content'] .statement-line:nth-child(4) {
+      transition-delay: 560ms;
+    }
+
+    .cover[data-slide-ready='true'][data-state='statement'] .under-cue {
+      opacity: 0.72;
+      transition: opacity 280ms ease-out 620ms;
+    }
+
+    /* Slide 3 (content): blue intro flips upward out of view, exposing project list */
+    .cover[data-slide-ready='true'][data-state='content'] {
+      pointer-events: none;
+    }
+
+    .cover[data-slide-ready='true'][data-state='content'] .cover-under {
+      transform: translateY(-102%);
+    }
+
+    .cover[data-slide-ready='true'][data-state='content'] .hero-o-counter-under {
+      transform: translateY(102%);
+    }
+
+    .cover[data-slide-ready='true'][data-state='content'] .under-cue {
+      opacity: 0;
+      transition: opacity 150ms ease-out 0ms;
     }
   }
 
   @media print {
     .cover {
       height: auto !important;
+      position: static !important;
     }
     .cover-stage {
       position: static !important;
@@ -445,7 +802,8 @@ const lines = t('home.statement');
     .cover-bottom,
     .band,
     .wedge,
-    .cover-cue {
+    .cover-cue,
+    .hero-o-counter {
       display: none !important;
     }
     .cover-under {
@@ -453,6 +811,7 @@ const lines = t('home.statement');
       margin: 0 !important;
       height: auto !important;
       background: none !important;
+      transform: none !important;
     }
     .statement-line {
       animation: none !important;
