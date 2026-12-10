@@ -8,7 +8,6 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-
 const tools = [
   'Swift',
   'Metal',
@@ -23,54 +22,96 @@ const tools = [
   'Fabric',
   'NeoForge',
 ];
+// Each marquee copy repeats the list twice so wide screens never show a gap.
+const reel = [...tools, ...tools];
+const lines = t('home.statement');
 ---
 
-<section class="hero">
-  <div class="wedge no-print" aria-hidden="true"></div>
-  <div class="hero-inner grid">
-    <h1 class="hero-name"><Name /></h1>
-    <p class="hero-lede">{t('home.lede')}</p>
+<section class="cover" aria-labelledby="cover-name">
+  <div class="cover-stage">
+    <div class="cover-half cover-top">
+      <div class="wedge no-print" aria-hidden="true"></div>
+      <div class="grid cover-grid">
+        <h1 id="cover-name" class="cover-name"><Name /></h1>
+      </div>
+    </div>
+
+    <div class="cover-half cover-bottom no-print" aria-hidden="true" inert="">
+      <div class="wedge"></div>
+      <div class="grid cover-grid">
+        <p class="cover-name"><Name /></p>
+      </div>
+      <p class="cover-cue">{t('home.scrollCue')}</p>
+    </div>
+
+    <div class="band no-print">
+      <ul class="sr-only" aria-label={t('home.tools')}>
+        {tools.map((tool) => <li>{tool}</li>)}
+      </ul>
+      <div class="band-pull" aria-hidden="true">
+        <div class="band-marquee">
+          <div class="band-reel">{reel.map((tool) => <span>{tool}</span>)}</div>
+          <div class="band-reel">{reel.map((tool) => <span>{tool}</span>)}</div>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="band no-print">
-    <ul role="list" aria-label={t('home.tools')}>
-      {tools.map((tool) => <li>{tool}</li>)}
-    </ul>
+
+  <div class="cover-under">
+    <div class="grid">
+      <p class="statement">
+        {lines.map((line) => <span class="statement-line">{line}</span>)}
+      </p>
+    </div>
   </div>
 </section>
 
 <style>
-  .hero {
+  .cover {
+    --rise: 12.47vw; /* tan(14deg) * 50vw */
+    --seam: min(68%, calc(100% - var(--rise) - 4.5rem));
     position: relative;
-    min-height: min(88svh, 60rem);
+  }
+
+  .cover-stage {
+    position: relative;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  .cover-half {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
     padding-top: var(--space-5);
-    padding-bottom: clamp(9rem, 17vw, 15rem);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    overflow-x: clip;
   }
 
-  .hero-inner {
-    position: relative;
+  .cover-top {
     z-index: 2;
-    row-gap: var(--space-3);
   }
 
-  .hero-name {
+  .cover-bottom {
+    display: none;
+    z-index: 2;
+  }
+
+  .cover-grid {
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-name {
     grid-column: 1 / -1;
     font-weight: 900;
     font-stretch: 125%;
     letter-spacing: -0.035em;
     line-height: 0.85;
     font-size: clamp(2.35rem, 9.8vw, 11.2rem);
+    white-space: nowrap;
   }
 
-  .hero-lede {
-    grid-column: 1 / span 6;
-    font-size: var(--fs-1);
-    line-height: 1.4;
-    max-width: 34ch;
-    font-weight: 450;
+  .cover-cue {
+    display: none;
   }
 
   .wedge {
@@ -82,7 +123,6 @@ const tools = [
     background: var(--signal);
     clip-path: polygon(0 50%, 100% 0, 100% 100%);
     transform: rotate(var(--tilt));
-    z-index: 1;
     pointer-events: none;
     animation: wedge-in 900ms var(--ease-out) both;
   }
@@ -90,28 +130,50 @@ const tools = [
   .band {
     position: absolute;
     left: -35vw;
-    bottom: clamp(3rem, 7vw, 6.5rem);
     width: 170vw;
-    background: var(--band);
-    color: var(--on-band);
-    padding-block: clamp(0.85rem, 1.8vw, 1.4rem);
-    padding-left: calc(35vw + var(--margin));
-    padding-right: var(--margin);
-    transform: rotate(var(--tilt));
-    transform-origin: center;
+    top: var(--seam);
+    transform: translateY(-50%) rotate(var(--tilt));
     z-index: 3;
     animation: band-in 900ms var(--ease-out) 120ms both;
   }
 
-  .band ul {
+  .band-pull {
+    background: var(--band);
+    color: var(--on-band);
+    overflow: clip;
+    padding-block: clamp(0.85rem, 1.8vw, 1.4rem);
+  }
+
+  .band-marquee {
     display: flex;
-    flex-wrap: nowrap;
+    width: max-content;
+    animation: marquee 70s linear infinite;
+  }
+
+  .band:hover .band-marquee {
+    animation-play-state: paused;
+  }
+
+  .band-reel {
+    display: flex;
+    flex: none;
     gap: clamp(1.5rem, 3.2vw, 3.2rem);
+    padding-right: clamp(1.5rem, 3.2vw, 3.2rem);
+  }
+
+  .band-reel span {
+    flex: none;
+    white-space: nowrap;
     font-weight: 700;
     font-stretch: 125%;
     font-size: var(--fs-2);
     line-height: 1.05;
-    white-space: nowrap;
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
   }
 
   @keyframes wedge-in {
@@ -119,32 +181,53 @@ const tools = [
       transform: rotate(var(--tilt)) translateX(60vw);
     }
     to {
-      transform: rotate(var(--tilt)) translateX(0);
+      transform: rotate(var(--tilt));
     }
   }
 
   @keyframes band-in {
     from {
-      transform: rotate(var(--tilt)) translateX(-60vw);
+      transform: translateY(-50%) rotate(var(--tilt)) translateX(-60vw);
     }
     to {
-      transform: rotate(var(--tilt)) translateX(0);
+      transform: translateY(-50%) rotate(var(--tilt));
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .band-marquee {
+      animation: none;
+    }
+  }
+
+  .cover-under {
+    background: var(--signal);
+    color: var(--on-signal);
+    padding-block: var(--space-6);
+    overflow: clip;
+  }
+
+  .statement {
+    grid-column: 1 / -1;
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: clamp(1.75rem, 0.9rem + 4vw, 5.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+
+  :global(html:lang(zh)) .statement {
+    font-stretch: normal;
+    line-height: 1.15;
+  }
+
+  .statement-line {
+    display: block;
+  }
+
   @media (max-width: 52rem) {
-    .hero {
-      min-height: 30rem;
-      padding-top: var(--space-4);
-      padding-bottom: 8.5rem;
-    }
-
-    .hero-name {
+    .cover-name {
       font-size: clamp(2.15rem, 10vw, 4.5rem);
-    }
-
-    .hero-lede {
-      grid-column: 1 / -1;
     }
 
     .wedge {
@@ -154,13 +237,227 @@ const tools = [
       right: -12vw;
     }
 
-    .band {
-      bottom: 2.5rem;
+    .band-reel span {
+      font-size: var(--fs-1);
     }
 
-    .band ul {
-      font-size: var(--fs-1);
+    .band-reel {
       gap: 1.35rem;
+      padding-right: 1.35rem;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .cover {
+        height: 340svh;
+        view-timeline-name: --cover;
+      }
+
+      .cover-stage {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+
+      .cover-under {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        height: 100svh;
+        margin-top: -100svh;
+        padding-block: 0;
+        display: grid;
+        align-content: center;
+      }
+
+      .cover-top {
+        clip-path: polygon(
+          0 0,
+          100% 0,
+          100% calc(var(--seam) - var(--rise)),
+          0 calc(var(--seam) + var(--rise))
+        );
+      }
+
+      .cover-bottom {
+        display: block;
+        clip-path: polygon(
+          0 calc(var(--seam) + var(--rise)),
+          100% calc(var(--seam) - var(--rise)),
+          100% 100%,
+          0 100%
+        );
+      }
+
+      .cover-half,
+      .band-pull,
+      .cover-cue,
+      .statement-line,
+      .cover-under > .grid {
+        animation-timeline: --cover;
+        animation-range: contain 0% contain 100%;
+        animation-fill-mode: both;
+        animation-duration: auto;
+        animation-timing-function: linear;
+      }
+
+      .cover-top {
+        animation-name: split-top;
+      }
+
+      .cover-bottom {
+        animation-name: split-bottom;
+      }
+
+      .band-pull {
+        animation-name: pull-strip;
+      }
+
+      .cover-cue {
+        display: block;
+        position: absolute;
+        right: var(--margin);
+        bottom: var(--space-3);
+        color: var(--steel-ink);
+        font-size: var(--fs--1);
+        animation-name: cue-out;
+      }
+
+      .cover-under > .grid {
+        animation-name: under-settle;
+      }
+
+      .statement-line {
+        transform-origin: 0 100%;
+        animation-name: line-land;
+      }
+
+      .statement-line:nth-child(1) {
+        animation-range: contain 30% contain 52%;
+      }
+
+      .statement-line:nth-child(2) {
+        animation-range: contain 38% contain 60%;
+      }
+
+      .statement-line:nth-child(3) {
+        animation-range: contain 46% contain 68%;
+      }
+
+      .statement-line:nth-child(4) {
+        animation-range: contain 54% contain 76%;
+      }
+
+      @media (max-width: 52rem) {
+        .cover {
+          height: 300svh;
+        }
+      }
+    }
+  }
+
+  @keyframes split-top {
+    0%,
+    10% {
+      transform: rotate(-14deg) translate(0, 0) rotate(14deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    44%,
+    100% {
+      transform: rotate(-14deg) translate(-18vw, -110svh) rotate(14deg);
+    }
+  }
+
+  @keyframes split-bottom {
+    0%,
+    10% {
+      transform: rotate(-14deg) translate(0, 0) rotate(14deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    44%,
+    100% {
+      transform: rotate(-14deg) translate(18vw, 110svh) rotate(14deg);
+    }
+  }
+
+  @keyframes pull-strip {
+    0%,
+    4% {
+      transform: translateX(0);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+    }
+    30%,
+    100% {
+      transform: translateX(185vw);
+    }
+  }
+
+  @keyframes cue-out {
+    0% {
+      opacity: 1;
+    }
+    6%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes under-settle {
+    0%,
+    10% {
+      transform: scale(1.06);
+    }
+    44%,
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes line-land {
+    from {
+      opacity: 0;
+      transform: translateX(30vw) rotate(-14deg);
+    }
+    70% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media print {
+    .cover {
+      height: auto !important;
+    }
+    .cover-stage {
+      position: static !important;
+      height: auto !important;
+    }
+    .cover-half {
+      position: static !important;
+      clip-path: none !important;
+      animation: none !important;
+      transform: none !important;
+    }
+    .cover-bottom,
+    .band,
+    .wedge,
+    .cover-cue {
+      display: none !important;
+    }
+    .cover-under {
+      position: static !important;
+      margin: 0 !important;
+      height: auto !important;
+      background: none !important;
+    }
+    .statement-line {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
     }
   }
 </style>

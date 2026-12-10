@@ -1,6 +1,6 @@
 ---
 title: ba-click-mac
-summary: 用 Swift 和 Metal 原生重写的《蔚蓝档案》点击特效与鼠标光迹 macOS 应用。
+summary: 用 Swift 和 Metal 写的原生 macOS 应用，把《蔚蓝档案》的点击特效和鼠标光迹带到桌面。
 status: released
 order: 1
 started: 2026-08-18
@@ -14,20 +14,20 @@ links:
     url: https://github.com/HarryHello/ba-click-mac/releases/latest
 ---
 
-`ba-click-mac` 将《蔚蓝档案》的点击特效与光标光迹移植到了 macOS 菜单栏应用中，特效逻辑来自网页版 [ba-click-fx](https://github.com/CialloKing/ba-click-fx)。
+`ba-click-mac` 把《蔚蓝档案》的点击特效和鼠标光迹做成了一个 macOS 菜单栏应用，特效逻辑移植自网页版 [ba-click-fx](https://github.com/CialloKing/ba-click-fx)。
 
 ## 渲染管线
 
-应用会为每块已连接的屏幕创建一个透明、无边框且可点击穿透的覆盖层，不抢占窗口焦点。全局鼠标事件通过 AppKit 的全局事件监听器采集，再按光标所在显示器分发给对应的覆盖层。
+应用会为每块屏幕创建一个透明无边框、支持点击穿透的覆盖窗口，不抢占焦点。全局鼠标事件由 AppKit 的全局监听器捕获，再按光标所在的显示器分发给对应的窗口。
 
-Metal 使用从 `ba-click-fx` 提取的原始贴图绘制中心圆盘、旋转溶解弧光、飞散碎片与尾部收细的光迹，并移植了多级金字塔 `MXFinalBloom` 辉光管线。
+Metal 用从 `ba-click-fx` 提取的原始贴图绘制中心圆盘、旋转溶解弧光、飞散碎片和尾部收细的光迹，同时也移植了多级金字塔 `MXFinalBloom` 辉光管线。
 
 ## 系统集成
 
-- 每块屏幕常驻一个带 `fullScreenAuxiliary` 属性的 `NSPanel`，会自动进入全屏应用的 Space，在全屏视频或全屏应用之上也能正常触发。
-- 以 `.accessory` 模式驻留在菜单栏，不在 Dock 占图标；原生管理面板（macOS 26+ 启用液态玻璃界面）支持实时调节光迹粗细、点击大小、亮度、透明度与 24–240 fps 刷新率。
-- 画面闲置时自动停止渲染，没有活动粒子的显示器会跳过整条渲染管线，也提供仅在接通电源时启用的省电开关。
-- 支持独立开关右键与中键特效、开机自启、自动检查更新，内置中文、英文与日文界面。
+- 每块屏幕常驻一个带 `fullScreenAuxiliary` 属性的 `NSPanel`，会自动跟进全屏应用的 Space，看全屏视频或用全屏应用时也能正常触发。
+- 以 `.accessory` 模式驻留在菜单栏，不在 Dock 显示图标。原生设置面板（macOS 26+ 支持液态玻璃界面）可以实时调节光迹粗细、点击大小、亮度、透明度，以及 24 到 240 fps 的刷新率。
+- 没有动画时自动停止渲染，无活动粒子的屏幕会跳过整条渲染管线，也提供仅在接通电源时启用的省电开关。
+- 支持单独开关右键和中键特效、开机自启和自动检查更新，内置中文、英文和日文界面。
 
 ## 安装
 
@@ -37,4 +37,4 @@ Metal 使用从 `ba-click-fx` 提取的原始贴图绘制中心圆盘、旋转�
 brew install --cask harryhello/tap/ba-click
 ```
 
-Apple Silicon 与 Intel 架构的 DMG 安装包也可以在 [GitHub Releases](https://github.com/HarryHello/ba-click-mac/releases/latest) 下载。
+Apple Silicon 和 Intel 的 DMG 安装包也可以在 [GitHub Releases](https://github.com/HarryHello/ba-click-mac/releases/latest) 下载。

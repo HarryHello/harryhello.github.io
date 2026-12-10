@@ -1,6 +1,6 @@
 ---
 title: creative-backpack
-summary: 面向 Fabric、Forge 与 NeoForge 三端的 Minecraft Java 版模组，目标是做最顺手的背包模组。
+summary: 同时支持 Fabric、Forge 和 NeoForge 的 Minecraft Java 版模组，想做一个用起来最顺手的背包。
 status: in-development
 order: 5
 started: 2026-12-03
@@ -12,10 +12,10 @@ stack:
   - NeoForge
 ---
 
-`creative-backpack` 是一个还在开发中的 *Minecraft: Java Edition* 模组，在同一个仓库里同时覆盖 Fabric、Forge 和 NeoForge 三个主流加载器。
+`creative-backpack` 是一个还在开发中的 Minecraft Java 版模组，在同一个仓库里同时支持 Fabric、Forge 和 NeoForge 三个主流加载器。
 
 ## 当前进度
 
-目前的主要代码在 `feat/creative-backpack-core` 分支上。背包容器逻辑、独立分页缓存、存储作用域和箱子布局放在不依赖特定加载器的 `common` 模块中并配有单元测试，各加载器模块负责入口与端侧集成。
+目前的主要代码在 `feat/creative-backpack-core` 分支上。背包容器逻辑、独立分页缓存、存储作用域和箱子布局放在不依赖特定加载器的 `common` 模块里并配有单元测试，各个加载器模块负责入口注册和平台适配。
 
-开发分支里已经写好了对 JEI、REI、EMI 合成表查看器以及 Litematica、Tweakeroo、Item Scroller 的兼容适配。
+开发分支里已经写好了对 JEI、REI、EMI 合成表查看器，以及 Litematica、Tweakeroo、Item Scroller 的兼容适配。

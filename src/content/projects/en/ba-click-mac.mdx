@@ -1,6 +1,6 @@
 ---
 title: ba-click-mac
-summary: The click effect and cursor trail from Blue Archive, rebuilt as a native macOS app with Swift and Metal.
+summary: A native macOS app in Swift and Metal that brings the click effect and cursor trail from Blue Archive to the desktop.
 status: released
 order: 1
 started: 2026-08-18
@@ -25,7 +25,7 @@ Metal draws the click disk, rotating dissolve arcs, flying shards, and tapered c
 ## macOS integration
 
 - Persistent per-display `NSPanel` windows (`fullScreenAuxiliary`) carry the overlay into fullscreen Spaces, so effects keep working over fullscreen video or games.
-- Lives in the menu bar as an `.accessory` app without a Dock icon, paired with a native settings panel (Liquid Glass styling on macOS 26+) for trail width, click size, brightness, opacity, and target frame rate (24–240 fps).
+- Lives in the menu bar as an `.accessory` app without a Dock icon, paired with a native settings panel (Liquid Glass styling on macOS 26+) for trail width, click size, brightness, opacity, and target frame rate (24 to 240 fps).
 - Stops rendering when idle and skips displays with no active particles; includes an optional plugged-in-only battery saver mode.
 - Independent toggles for right-click and middle-click effects, launch at login, automatic update checks, and UI localizations in Chinese, English, and Japanese.
 

@@ -1,6 +1,6 @@
 ---
 title: MTCL
-summary: "Mada's TUI Craft Launcher: a Minecraft Java Edition launcher that runs in the terminal, written in Go. The launcher core sits behind interfaces so other frontends can be added later."
+summary: "Mada's TUI Craft Launcher: a terminal Minecraft Java Edition launcher written in Go, with the core decoupled behind interfaces so other frontends can plug in later."
 status: in-development
 order: 4
 started: 2026-11-22
@@ -14,14 +14,14 @@ MTCL (*Mada's TUI Craft Launcher*) is a terminal user interface launcher for *Mi
 
 ## Design
 
-The launcher logic—instance discovery, version installation, modpack parsing, downloads, and account management—is separated behind internal Go interfaces so the terminal UI can be joined by other frontends later without rewriting the core.
+The core logic (instance discovery, version installation, modpack parsing, downloads, and account management) sits behind internal Go interfaces so other frontends can be added later without rewriting the core.
 
 ## Features in place
 
-- **Multiple game roots:** organize instances across several Minecraft directories with aliases and per-root version isolation policies.
-- **Versions and loaders:** install vanilla releases, snapshots, and older versions alongside Fabric, Quilt, Forge, or NeoForge.
-- **Modpacks and resources:** browse Modrinth or CurseForge directly, or import archives in Modrinth (`.mrpack`), CurseForge, MultiMC/Prism, HMCL, MCBBS, and PCL formats.
-- **Accounts and terminal graphics:** Microsoft, third-party, and offline accounts; full keyboard and mouse navigation; loader icons and avatars via Kitty, iTerm2, or Sixel graphics with a colored half-block fallback; English and Simplified Chinese UI.
+- Manage multiple Minecraft directories in one list with aliases and per-root version isolation policies.
+- Install vanilla releases, snapshots, and older versions alongside Fabric, Quilt, Forge, or NeoForge.
+- Browse Modrinth and CurseForge directly from the terminal, or import Modrinth (`.mrpack`), CurseForge, MultiMC/Prism, HMCL, MCBBS, and PCL modpacks.
+- Sign in with Microsoft, third-party, or offline accounts, navigate with keyboard or mouse, render loader icons and player avatars via Kitty, iTerm2, or Sixel graphics (with a colored half-block fallback), and switch between English and Simplified Chinese.
 
 ## Running locally
 

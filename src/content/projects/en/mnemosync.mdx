@@ -1,6 +1,6 @@
 ---
 title: Mnemosync
-summary: An experimental persona simulation system. It acts as an OpenAI-compatible LLM server, so one persona and its memory carry across every chat frontend that connects to it.
+summary: An experimental persona simulation system. It exposes an OpenAI-compatible API so one character and its memory stay in sync across every chat frontend.
 status: alpha
 order: 2
 started: 2026-03-23
@@ -22,8 +22,8 @@ Mnemosync exposes `/v1/chat/completions`, so any OpenAI-compatible frontend only
 
 ## Server-first architecture
 
-- **One continuous stream:** the server ignores client-sent message history, takes only the latest user message, and builds context from its own append-only conversation log and long-term memory.
-- **Authoritative persona:** character definition lives on the server (including SillyTavern card import and keyword lorebooks); a prompt-cleaning agent strips persona descriptions injected by third-party frontends while keeping functional instructions.
-- **Long-term memory:** ChromaDB vector storage paired with SQLite metadata and time decay separates permanent core facts from fading short-term memories.
-- **Multi-user isolation:** one persona can serve multiple users across platforms, linking a person's accounts into one user group while partitioning group chats so private memories do not leak.
-- **Routing and tooling:** separate fallback model chains for main chat, helper agents, embedding, and rerank, plus a Vue debug panel that inspects each HTTP hop in real time (currently at `v0.3.4`).
+- The server ignores client-sent message history, takes only the latest user message, and builds context from its own append-only conversation log and long-term memory so conversations stay continuous across frontends.
+- Character definitions live on the server, with support for SillyTavern card imports and keyword lorebooks. A prompt-cleaning agent strips persona descriptions injected by third-party frontends while keeping functional instructions.
+- Long-term memory pairs ChromaDB vector storage with SQLite metadata and time decay to separate permanent core facts from fading short-term memories.
+- One persona can serve multiple users across platforms, linking a person's accounts into one user group while partitioning group chats so private memories do not leak.
+- Separate fallback model chains handle main chat, helper agents, embedding, and rerank, alongside a Vue debug panel that inspects each HTTP hop and latency in real time (currently at `v0.3.4`).

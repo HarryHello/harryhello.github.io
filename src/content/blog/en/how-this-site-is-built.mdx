@@ -1,17 +1,17 @@
 ---
 title: How this site is built
-description: A look at the stack, the Swiss grid, and the single −14° diagonal behind harryhello.github.io.
+description: Notes on the stack, 12-column grid, and single −14° diagonal behind harryhello.github.io.
 date: 2026-12-08
 tags:
   - site
   - design
 ---
 
-This site is built with **Astro**, **TypeScript**, **MDX**, and plain **CSS**. It compiles to static HTML and deploys to GitHub Pages via GitHub Actions on every push to `main`.
+This site is built with Astro, TypeScript, MDX, and plain CSS. It compiles to static HTML and deploys to GitHub Pages via GitHub Actions on every push to `main`.
 
 ## Grid and one angle
 
-The layout sits on a 12-column Swiss grid with section titles in a narrow left column and content on the right. Every diagonal element on the site—the wedge and tool band on the home page and the slash across subpage headers—shares one angle:
+The layout sits on a 12-column Swiss grid with section titles in a narrow left column and content on the right. Every angled element on the site (the wedge and tool band on the home page, plus the slash across subpage headers) shares one angle:
 
 ```css
 :root {
@@ -22,12 +22,14 @@ The layout sits on a 12-column Swiss grid with section titles in a narrow left c
 }
 ```
 
-Body copy stays orthogonal so the diagonal only marks entrances and section headers. You can press `G` on any page (or click **Show grid** in the footer) to toggle the 12-column overlay.
+Body copy stays straight, keeping the diagonal for entrances and page headers. On the home cover, the looping tool band works like a tear strip: scrolling pulls it clear along its axis and splits the cover along the −14° seam to reveal the intro underneath, then leads into the sections below. It uses CSS scroll-driven animations and falls back to a static layout when a browser lacks support or reduced motion is turned on.
+
+Press `G` on any page, or click "Show grid" in the footer, to toggle the 12-column overlay.
 
 ## Type and color
 
-All Latin text uses the variable width axis of **Archivo**—expanded for display headings and the hero band, standard width for body prose—paired with **Noto Sans SC** for Chinese and **JetBrains Mono** strictly inside code blocks. The palette avoids warm paper and relies on cool drafting-film grey, pure black ink, and one cyan-blue signal.
+Latin text uses the variable font Archivo (wider for display headings and the hero band, standard width for body text), paired with Noto Sans SC for Chinese and JetBrains Mono for code blocks. The palette uses a cool drafting-film grey background, black ink, and one bright blue accent.
 
 ## Bilingual routing
 
-English and Chinese live under `/en/` and `/zh/`. Content entries in `src/content/blog/` and `src/content/projects/` share a filename across `en/` and `zh/` to mark translations; if one side is missing, the language switcher links back cleanly instead of returning a 404.
+English and Chinese live under `/en/` and `/zh/`. Entries in `src/content/blog/` and `src/content/projects/` share a filename across `en/` and `zh/` to pair up as translations. If one side is missing, the language switcher goes back to that language's index instead of hitting a 404.
