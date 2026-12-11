@@ -23,6 +23,7 @@ const pageTitle = title ? `${title} | HarryHello` : 'HarryHello';
 const pageDescription = description ?? t('site.description');
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : Astro.url.pathname;
 const xDefault = Astro.site ? new URL('/en/', Astro.site).toString() : '/en/';
+const toggleLabel = lang === 'zh' ? '切换深浅色模式' : 'Toggle color theme';
 ---
 
 <!doctype html>
@@ -51,6 +52,16 @@ const xDefault = Astro.site ? new URL('/en/', Astro.site).toString() : '/en/';
     <meta name="theme-color" content="#eef0ef" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#15181b" media="(prefers-color-scheme: dark)" />
     <link rel="preload" href={archivoLatinUrl} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch {}
+      })();
+    </script>
   </head>
   <body>
     <SiteHeader lang={lang} section={section} alternates={alternates} />
@@ -58,5 +69,132 @@ const xDefault = Astro.site ? new URL('/en/', Astro.site).toString() : '/en/';
       <slot />
     </main>
     <SiteFooter lang={lang} />
+    <button
+      type="button"
+      class="theme-toggle no-print"
+      data-theme-toggle
+      aria-label={toggleLabel}
+      title={toggleLabel}
+    >
+      <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+
+    <script>
+      const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      if (btn) {
+        const root = document.documentElement;
+        const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+        const effectiveTheme = () => {
+          const explicit = root.dataset.theme;
+          if (explicit === 'light' || explicit === 'dark') return explicit;
+          return darkMedia.matches ? 'dark' : 'light';
+        };
+
+        btn.addEventListener('click', () => {
+          const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+          const apply = () => {
+            root.dataset.theme = next;
+            try {
+              localStorage.setItem('theme', next);
+            } catch {}
+          };
+
+          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (typeof document.startViewTransition !== 'function' || reduceMotion) {
+            apply();
+            return;
+          }
+
+          const rect = btn.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const radius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y),
+          );
+
+          root.classList.add('theme-transition');
+          const transition = document.startViewTransition(apply);
+          transition.ready
+            .then(() => {
+              root.animate(
+                {
+                  clipPath: [
+                    `circle(0px at ${x}px ${y}px)`,
+                    `circle(${radius}px at ${x}px ${y}px)`,
+                  ],
+                },
+                {
+                  duration: 650,
+                  easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                  pseudoElement: '::view-transition-new(root)',
+                },
+              );
+            })
+            .catch(() => {});
+          transition.finished.finally(() => root.classList.remove('theme-transition'));
+        });
+      }
+    </script>
   </body>
 </html>
+
+<style>
+  .theme-toggle {
+    position: fixed;
+    left: var(--margin);
+    bottom: var(--space-3);
+    z-index: 40;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    color: var(--ink);
+    opacity: 0;
+    transition:
+      opacity 220ms var(--ease-out),
+      transform 220ms var(--ease-out);
+  }
+
+  .theme-toggle:hover,
+  .theme-toggle:focus-visible {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+
+  .theme-toggle:active {
+    transform: scale(0.94);
+  }
+
+  .theme-toggle .icon-sun {
+    display: none;
+  }
+
+  .theme-toggle .icon-moon {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme='light'])) .theme-toggle .icon-sun {
+      display: block;
+    }
+    :global(html:not([data-theme='light'])) .theme-toggle .icon-moon {
+      display: none;
+    }
+  }
+
+  :global(html[data-theme='dark']) .theme-toggle .icon-sun {
+    display: block;
+  }
+  :global(html[data-theme='dark']) .theme-toggle .icon-moon {
+    display: none;
+  }
+</style>

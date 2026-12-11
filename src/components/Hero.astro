@@ -96,16 +96,50 @@ const lines = t('home.statement');
     const TO_STATEMENT_MS = 980;
     const TO_CLOSED_MS = 820;
     const TO_CONTENT_MS = 680;
-    const TOP_SETTLE_MS = 280;
+    const TOP_SETTLE_MS = 320;
+    const PULL_WHEEL_THRESHOLD = 260;
+    const PULL_TOUCH_THRESHOLD = 110;
+    const PULL_MAX_PEEK = 135;
+    const PULL_RELEASE_MS = 160;
 
     let state: HeroState =
       window.scrollY > 12 || Boolean(window.location.hash) ? 'content' : 'closed';
     let animating = false;
     let animTimer: number | undefined;
     let hideTimer: number | undefined;
+    let pullReleaseTimer: number | undefined;
     let wasAwayFromTop = window.scrollY > 4;
     let reachedTopAt = performance.now() - TOP_SETTLE_MS;
     let touchStartY: number | null = null;
+    let pullAmount = 0;
+    let isPulling = false;
+
+    const applyPullPeek = (raw: number, threshold: number) => {
+      const ratio = Math.max(0, Math.min(raw / threshold, 1));
+      // Rubber-band damping: resistance grows smoothly as the pull approaches the flip threshold.
+      const peek = PULL_MAX_PEEK * (1 - Math.exp(-ratio * 1.6));
+      isPulling = true;
+      cover.dataset.pulling = 'true';
+      cover.style.setProperty('--pull-px', `${peek.toFixed(1)}px`);
+    };
+
+    const cancelPull = () => {
+      window.clearTimeout(pullReleaseTimer);
+      if (!isPulling && pullAmount === 0) return;
+      pullAmount = 0;
+      isPulling = false;
+      delete cover.dataset.pulling;
+      cover.style.setProperty('--pull-px', '0px');
+    };
+
+    const commitPull = () => {
+      window.clearTimeout(pullReleaseTimer);
+      pullAmount = 0;
+      isPulling = false;
+      delete cover.dataset.pulling;
+      cover.style.removeProperty('--pull-px');
+      setState('statement', TO_CONTENT_MS);
+    };
 
     const syncUi = (prevState?: HeroState) => {
       cover.dataset.state = state;
@@ -189,6 +223,9 @@ const lines = t('home.statement');
       () => {
         if (window.scrollY > 4) {
           wasAwayFromTop = true;
+          if (isPulling || pullAmount > 0) {
+            cancelPull();
+          }
           if (state !== 'content' && !animating && window.scrollY > 12) {
             setState('content', 0);
           }
@@ -203,7 +240,7 @@ const lines = t('home.statement');
     window.addEventListener(
       'wheel',
       (e) => {
-        if (e.ctrlKey || Math.abs(e.deltaY) < 4) return;
+        if (e.ctrlKey || Math.abs(e.deltaY) < 2) return;
 
         if (animating) {
           e.preventDefault();
@@ -211,6 +248,7 @@ const lines = t('home.statement');
         }
 
         if (state !== 'content') {
+          if (Math.abs(e.deltaY) < 4) return;
           e.preventDefault();
           if (e.deltaY > 0) {
             stepForward();
@@ -225,7 +263,17 @@ const lines = t('home.statement');
             return;
           }
           e.preventDefault();
-          stepBackward();
+          // Cap single-event jump so one notched wheel tick cannot bypass damping.
+          pullAmount += Math.min(Math.abs(e.deltaY), 110);
+          if (pullAmount >= PULL_WHEEL_THRESHOLD) {
+            commitPull();
+            return;
+          }
+          applyPullPeek(pullAmount, PULL_WHEEL_THRESHOLD);
+          window.clearTimeout(pullReleaseTimer);
+          pullReleaseTimer = window.setTimeout(cancelPull, PULL_RELEASE_MS);
+        } else if (isPulling && e.deltaY > 0) {
+          cancelPull();
         }
       },
       { passive: false },
@@ -262,11 +310,18 @@ const lines = t('home.statement');
           return;
         }
 
-        if (atTop() && delta < -28) {
+        if (atTop() && delta < 0) {
           if (performance.now() - reachedTopAt < TOP_SETTLE_MS) return;
           e.preventDefault();
-          touchStartY = null;
-          stepBackward();
+          const raw = -delta;
+          if (raw >= PULL_TOUCH_THRESHOLD) {
+            touchStartY = null;
+            commitPull();
+            return;
+          }
+          applyPullPeek(raw, PULL_TOUCH_THRESHOLD);
+        } else if (isPulling && delta >= 0) {
+          cancelPull();
         }
       },
       { passive: false },
@@ -276,6 +331,9 @@ const lines = t('home.statement');
       'touchend',
       () => {
         touchStartY = null;
+        if (isPulling) {
+          cancelPull();
+        }
       },
       { passive: true },
     );
@@ -771,11 +829,16 @@ const lines = t('home.statement');
     }
 
     .cover[data-slide-ready='true'][data-state='content'] .cover-under {
-      transform: translateY(-102%);
+      transform: translateY(calc(-102% + var(--pull-px, 0px)));
     }
 
     .cover[data-slide-ready='true'][data-state='content'] .hero-o-counter-under {
-      transform: translateY(102%);
+      transform: translateY(calc(102% - var(--pull-px, 0px)));
+    }
+
+    .cover[data-slide-ready='true'][data-pulling='true'] .cover-under,
+    .cover[data-slide-ready='true'][data-pulling='true'] .hero-o-counter-under {
+      transition: none;
     }
 
     .cover[data-slide-ready='true'][data-state='content'] .under-cue {

@@ -94,16 +94,33 @@
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme='light']) {
       --paper: #15181b;
       --ink: #eef0ef;
+      --on-signal: #ffffff;
       --steel: #4a5157;
       --steel-ink: #a4abb1;
       --graphite: #0b0d0f;
       --band: #eef0ef;
       --on-band: #15181b;
     }
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --paper: #15181b;
+    --ink: #eef0ef;
+    --on-signal: #ffffff;
+    --steel: #4a5157;
+    --steel-ink: #a4abb1;
+    --graphite: #0b0d0f;
+    --band: #eef0ef;
+    --on-band: #15181b;
   }
 
   :root:lang(zh) {
@@ -189,6 +206,17 @@
 
   @view-transition {
     navigation: auto;
+  }
+
+  /* Theme toggle: circular reveal from the button (animated in BaseLayout) */
+  html.theme-transition::view-transition-old(root),
+  html.theme-transition::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  /* Keep named elements (e.g. PageHead's `slash`) inside the root snapshot so they get revealed with the page instead of cross-fading separately */
+  html.theme-transition * {
+    view-transition-name: none !important;
   }
 
   @media (prefers-reduced-motion: reduce) {

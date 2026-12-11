@@ -149,13 +149,8 @@ const nav = [
     color: transparent;
   }
 
-  :global(html[data-hero-state='statement']) .site-header {
-    color: var(--on-signal);
-  }
   :global(html[data-hero-state='statement']) .site-header .nav a[aria-current='page'],
-  :global(html[data-hero-state='statement']) .site-header .langs [aria-current] {
-    border-bottom-color: var(--on-signal);
-  }
+  :global(html[data-hero-state='statement']) .site-header .langs [aria-current],
   :global(html[data-hero-state='statement']) .site-header .nav a:hover,
   :global(html[data-hero-state='statement']) .site-header .langs a:hover {
     border-bottom-color: var(--on-signal);
